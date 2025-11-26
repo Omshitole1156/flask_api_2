@@ -1,0 +1,35 @@
+import os
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+data = [
+    {"id": 1, "name": "Sanket"},
+    {"id": 2, "name": "Student"}
+]
+
+@app.route('/')
+def home():
+    return "Cloud API Home"
+
+@app.route('/users', methods=['GET'])
+def get_users():
+    return jsonify(data)
+
+@app.route('/users', methods=['POST'])
+def add_user():
+    new_user = request.json
+    data.append(new_user)
+    return jsonify(new_user), 201
+
+@app.route('/users/<int:user_id>', methods=['GET'])
+def get_user(user_id):
+    user = next((u for u in data if u["id"] == user_id), None)
+    if user:
+        return jsonify(user)
+    return jsonify({"error": "User not found"}), 404
+
+if __name__ == "__main__":
+    # IMPORTANT for Render: use PORT from environment and 0.0.0.0
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
